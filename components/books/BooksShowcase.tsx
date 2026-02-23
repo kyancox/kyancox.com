@@ -11,7 +11,7 @@ const BookShelfScene = dynamic(
   { ssr: false },
 );
 
-type BooksResponse = { books: ResolvedBook[] };
+type BooksShowcaseProps = { books: ResolvedBook[] };
 type SingleBookResponse = { book: ResolvedBook };
 
 const STATUS_LABELS: Record<ReadingStatus, string> = {
@@ -33,10 +33,8 @@ function formatDate(value: string | null): string {
   return date.toLocaleDateString();
 }
 
-export default function BooksShowcase() {
-  const [books, setBooks] = useState<ResolvedBook[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export default function BooksShowcase({ books: initialBooks }: BooksShowcaseProps) {
+  const [books, setBooks] = useState<ResolvedBook[]>(initialBooks);
   const [isMobile, setIsMobile] = useState(false);
 
   const [hoveredBook, setHoveredBook] = useState<ResolvedBook | null>(null);
@@ -60,28 +58,6 @@ export default function BooksShowcase() {
     onChange();
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const res = await fetch("/api/books", { cache: "no-store" });
-        if (!res.ok) throw new Error();
-        const data = (await res.json()) as BooksResponse;
-        if (!cancelled) setBooks(data.books ?? []);
-      } catch {
-        if (!cancelled) setError("Could not load your reading list.");
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   const summary = useMemo(() => {
@@ -234,14 +210,7 @@ export default function BooksShowcase() {
             </div>
           </form>
 
-          {isLoading && (
-            <p className="mt-8 text-sm text-blue-100/60">
-              Loading bookshelf...
-            </p>
-          )}
-          {error && <p className="mt-8 text-sm text-red-300">{error}</p>}
-
-          {!isLoading && !error && books.length > 0 && (
+          {books.length > 0 && (
             <>
               {!isMobile ? (
                 <div className="mt-8">
