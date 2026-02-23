@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Modal, ModalContent } from "@/components/ui/animated-modal";
 import { ReadingStatus, ResolvedBook } from "@/lib/books/types";
 
@@ -40,6 +40,8 @@ export default function BooksShowcase() {
   const [isMobile, setIsMobile] = useState(false);
 
   const [hoveredBook, setHoveredBook] = useState<ResolvedBook | null>(null);
+  const mousePosRef = useRef({ x: 0, y: 0 });
+  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [activeBookIsbn, setActiveBookIsbn] = useState<string | null>(null);
   const [flyingBookIsbn, setFlyingBookIsbn] = useState<string | null>(null);
   const [selectedBook, setSelectedBook] = useState<ResolvedBook | null>(null);
@@ -243,7 +245,13 @@ export default function BooksShowcase() {
             <>
               {!isMobile ? (
                 <div className="mt-8">
-                  <div className="h-[500px] overflow-hidden rounded-2xl">
+                  <div
+                    className="h-[500px] overflow-hidden rounded-2xl"
+                    onMouseMove={(e) => {
+                      mousePosRef.current = { x: e.clientX, y: e.clientY };
+                      setTooltipPos({ x: e.clientX, y: e.clientY });
+                    }}
+                  >
                     <BookShelfScene
                       books={books}
                       activeBookIsbn={activeBookIsbn}
@@ -299,6 +307,44 @@ export default function BooksShowcase() {
           )}
         </div>
       </div>
+
+      {hoveredBook && (
+        <div
+          className="pointer-events-none fixed z-50 flex w-72 items-center gap-3 rounded-xl border border-white/10 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-sm"
+          style={{
+            left: tooltipPos.x + 16,
+            top: tooltipPos.y - 20,
+            transform:
+              tooltipPos.x > window.innerWidth - 310
+                ? "translateX(calc(-100% - 32px))"
+                : undefined,
+          }}
+        >
+          {hoveredBook.coverUrl ? (
+            <Image
+              src={hoveredBook.coverUrl}
+              alt={hoveredBook.title ?? hoveredBook.isbn13}
+              width={56}
+              height={80}
+              className="h-20 w-14 flex-shrink-0 rounded-md object-cover"
+            />
+          ) : (
+            <div className="flex h-20 w-14 flex-shrink-0 items-center justify-center rounded-md bg-blue-900/30 text-xs text-blue-200/50">
+              —
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-sm font-semibold leading-tight text-slate-50">
+              {hoveredBook.title ?? `ISBN ${hoveredBook.isbn13}`}
+            </p>
+            {hoveredBook.authors[0] && (
+              <p className="mt-1 text-xs text-slate-400">
+                {hoveredBook.authors[0]}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       <Modal
         open={isModalOpen}
