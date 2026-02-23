@@ -1,6 +1,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
+import { Text } from "@react-three/drei";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { ReadingStatus, ResolvedBook } from "@/lib/books/types";
@@ -60,6 +61,7 @@ function BookSpine({
 }: BookSpineProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const matRef = useRef<THREE.MeshStandardMaterial>(null);
+  const textRef = useRef<any>(null);
   const [hovered, setHovered] = useState(false);
 
   const spacing = 1.04;
@@ -68,6 +70,14 @@ function BookSpine({
   const depth = useMemo(() => getBookDepth(book.isbn13), [book.isbn13]);
   const color = STATUS_COLORS[book.status] ?? "#4299E1";
   const y = -0.78 + 0.04 + height / 2;
+
+  const title = book.title ?? "";
+  // maxWidth = height * 0.85, fontSize = 0.13, avg char width ratio ≈ 0.55
+  // chars/line ≈ (height * 0.85) / (0.13 * 0.55) * 0.9 safety margin → ~height * 10.6
+  const maxChars = Math.floor(height * 10.6) * 2;
+  const truncatedTitle = title.length > maxChars ? title.slice(0, maxChars).trimEnd() + "…" : title;
+  const authorLine = book.authors[0] ? `By: ${book.authors[0]}` : "";
+  const spineText = authorLine ? `${truncatedTitle}\n${authorLine}` : truncatedTitle;
 
   useEffect(() => {
     document.body.style.cursor = hovered && !isFading ? "pointer" : "default";
@@ -107,6 +117,7 @@ function BookSpine({
     const targetOpacity = isFading ? 0 : 1;
     matRef.current.opacity +=
       (targetOpacity - matRef.current.opacity) * speed;
+    if (textRef.current) textRef.current.fillOpacity = matRef.current.opacity;
   });
 
   const handleClick = () => {
@@ -141,6 +152,36 @@ function BookSpine({
         metalness={0.1}
         transparent
       />
+      <Text
+        ref={textRef}
+        position={[0, 0, depth / 2 + 0.005]}
+        rotation={[0, 0, Math.PI / 2]}
+        fontSize={0.13}
+        maxWidth={height * 0.85}
+        color="white"
+        anchorX="center"
+        anchorY="bottom"
+        lineHeight={1.2}
+        fillOpacity={1}
+      >
+        {truncatedTitle}
+      </Text>
+      {authorLine && (
+        <Text
+          ref={textRef}
+          position={[0, 0, depth / 2 + 0.005]}
+          rotation={[0, 0, Math.PI / 2]}
+          fontSize={0.11}
+          maxWidth={height * 0.85}
+          color="white"
+          anchorX="center"
+          anchorY="top"
+          lineHeight={1.2}
+          fillOpacity={1}
+        >
+          {authorLine}
+        </Text>
+      )}
     </mesh>
   );
 }
