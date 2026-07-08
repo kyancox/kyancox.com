@@ -44,11 +44,12 @@ const Navbar = () => {
 
     const buttons = [
         // { name: 'Home', route: '#home' },
-        { name: 'About', route: '#about' },
-        { name: 'Experience', route: '#experience' },
-        { name: 'Projects', route: '#projects' },
-        { name: 'Skills', route: '#skills' },
-        { name: 'Contact', route: '#contact' },
+        { name: 'About', route: '/#about' },
+        { name: 'Experience', route: '/#experience' },
+        { name: 'Projects', route: '/#projects' },
+        { name: 'Skills', route: '/#skills' },
+        { name: 'Books', route: '/books' },
+        { name: 'Contact', route: '/#contact' },
         { name: 'Resume', route: '/resume.pdf' },
     ]
 
@@ -66,10 +67,10 @@ const Navbar = () => {
                             whileInView={{ opacity: 1, y: 0, transition: { duration: 0.4 } }}
                             onAnimationComplete={() => setTimeout(() => setHasAnimated(true), 500)}
                         >
-                            <Link href='#home' className=' text-2xl font-semibold hover:text-slate-400 transition duration-300'>Kyan Cox</Link>
+                            <Link href='/#home' className=' text-2xl font-semibold hover:text-slate-400 transition duration-300'>Kyan Cox</Link>
                         </Reveal>
                         :
-                        <Link href='#home' className=' text-2xl font-semibold hover:text-slate-400 transition duration-300'>Kyan Cox</Link>
+                        <Link href='/#home' className=' text-2xl font-semibold hover:text-slate-400 transition duration-300'>Kyan Cox</Link>
                     }
 
                     {/* Menu for medium screens and above */}
@@ -112,11 +113,11 @@ const Navbar = () => {
                             whileInView={{ opacity: 1, y: 0, transition: { duration: 0.4, delay: 0.2 } }}
                             onAnimationComplete={() => setTimeout(() => setHasAnimated(true), 500)}
                         >
-                            <Link href='#home' className=' text-2xl font-semibold hover:text-slate-400 transition duration-300'>Kyan Cox</Link>
+                            <Link href='/#home' className=' text-2xl font-semibold hover:text-slate-400 transition duration-300'>Kyan Cox</Link>
                         </Reveal>
                     )
                         :
-                        <Link href='#home' className=' text-2xl font-semibold hover:text-slate-400 transition duration-300'>Kyan Cox</Link>
+                        <Link href='/#home' className=' text-2xl font-semibold hover:text-slate-400 transition duration-300'>Kyan Cox</Link>
                     }
                     {!hasAnimated ? (
                         <Reveal
